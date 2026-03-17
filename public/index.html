@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Downloader Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .supported {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .platform-badge {
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .bulk-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .results {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .result-item.success {
+            border-left-color: #10b981;
+        }
+        
+        .result-item.error {
+            border-left-color: #ef4444;
+        }
+        
+        .result-url {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+        
+        .result-link {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .ip-badge {
+            background: #e5e7eb;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            color: #4b5563;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Video Downloader Pro</h1>
+        <p class="subtitle">Download videos from Instagram, TikTok, YouTube, and more with anti-blocking protection</p>
+        
+        <div class="supported">
+            <span class="platform-badge">Instagram</span>
+            <span class="platform-badge">TikTok</span>
+            <span class="platform-badge">YouTube</span>
+            <span class="platform-badge">Facebook</span>
+            <span class="platform-badge">Twitter/X</span>
+        </div>
+        
+        <div class="input-group">
+            <textarea id="urls" placeholder="Enter video URLs (one per line for multiple)">https://www.instagram.com/reel/Cx/
+https://www.tiktok.com/@user/video/123456</textarea>
+        </div>
+        
+        <div class="button-group">
+            <button class="download-btn" onclick="downloadVideo()">Download Single</button>
+            <button class="bulk-btn" onclick="bulkDownload()">Bulk Download</button>
+        </div>
+        
+        <div id="results" class="results">
+            <div style="text-align: center; color: #999;">Enter URLs above to start downloading</div>
+        </div>
+    </div>
+
+    <script>
+        async function downloadVideo() {
+            const urls = document.getElementById('urls').value.split('\n').filter(url => url.trim());
+            
+            if (urls.length === 0) {
+                alert('Please enter at least one URL');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Processing your request...</div>';
+            
+            try {
+                const response = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url: urls[0].trim() })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div style="margin-bottom: 15px; color: #10b981;">✅ Download successful!</div>';
+                    
+                    data.videos.forEach(video => {
+                        html += `
+                            <div class="result-item success">
+                                <div class="result-url">URL: ${data.original_url}</div>
+                                <div><strong>Quality:</strong> ${video.quality}</div>
+                                <div><strong>Used IPv6:</strong> <span class="ip-badge">${data.ipv6}</span></div>
+                                <a href="${video.url}" target="_blank" class="result-link">⬇️ Download Video</a>
+                            </div>
+                        `;
+                    });
+                    
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="result-item error">
+                            <div><strong>❌ Error:</strong> ${data.error}</div>
+                            <div style="font-size: 12px; margin-top: 10px;">${data.details || ''}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="result-item error">
+                        <div><strong>❌ Connection Error:</strong> ${error.message}</div>
+                        <div style="font-size: 12px; margin-top: 10px;">Make sure the server is running</div>
+                    </div>
+                `;
+            }
+        }
+        
+        async function bulkDownload() {
+            const urls = document.getElementById('urls').value.split('\n')
+                .map(url => url.trim())
+                .filter(url => url);
+            
+            if (urls.length === 0) {
+                alert('Please enter at least one URL');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Processing bulk download...</div>';
+            
+            try {
+                const response = await fetch('/api/bulk-download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ urls: urls })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = `<div style="margin-bottom: 15px;">📊 Processed ${data.total} URLs</div>`;
+                    
+                    data.results.forEach((result, index) => {
+                        if (result.error) {
+                            html += `
+                                <div class="result-item error">
+                                    <div class="result-url">URL ${index + 1}: ${result.url}</div>
+                                    <div><strong>❌ Error:</strong> ${result.error}</div>
+                                </div>
+                            `;
+                        } else {
+                            html += `
+                                <div class="result-item">
+                                    <div class="result-url">URL ${index + 1}: ${result.url}</div>
+                                    <div><strong>Status:</strong> ${result.status}</div>
+                                    <div><strong>IPv6:</strong> <span class="ip-badge">${result.ipv6}</span></div>
+                                </div>
+                            `;
+                        }
+                    });
+                    
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="result-item error">
+                            <div><strong>❌ Error:</strong> ${data.error}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="result-item error">
+                        <div><strong>❌ Connection Error:</strong> ${error.message}</div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
